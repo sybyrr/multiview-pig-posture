@@ -85,6 +85,18 @@ P(\text{Sitting}) &= p_1(\text{Sitting}), \quad P(\text{Standing}) = p_1(\text{S
 
 모델과 학습 코드는 [`notebooks/`](notebooks), 데이터 처리와 TTA 코드는 [`src/`](src), 설정값은 [`config/`](config)에 있습니다.
 
+## Contribution & Limitations
+
+**Contribution**
+
+- 우리 팀은 Kaggle macro-F1을 baseline의 0.513에서 최종 0.792로 올렸습니다.
+
+**Limitations**
+
+- **Sitting 데이터 부족:** Sitting은 기본 학습 데이터의 3%뿐입니다. ConvNeXt V2 + 계층 분류 head 모델에서도 Sitting의 validation F1은 0.21로, 5개 class 중 가장 낮습니다.
+- **Validation score의 신뢰성:** 5-fold로 학습한 모델 5개의 Kaggle 점수는 0.530부터 0.760까지 크게 달랐습니다. 카메라마다 모델이 헷갈리는 자세가 다른데, validation score만으로는 이를 미리 알 수 없었습니다.
+- **Test 카메라로 찍은 학습 사진 부족:** Test 카메라로 찍은 학습 사진은 60장으로, 전체 학습 사진의 약 2%입니다. 이 사진이 너무 적어서 모델을 test 환경에 충분히 맞추지 못했습니다.
+
 ## 실행법
 
 NVIDIA GPU와 CUDA용 PyTorch가 필요합니다. [Kaggle 대회 페이지](https://www.kaggle.com/competitions/multi-view-pig-posture-recognition/data)에서 데이터를 받아 `data/` 폴더에 아래처럼 넣습니다.
@@ -111,12 +123,6 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/train_kfold_ensemb
 
 학습된 모델과 제출용 CSV는 `checkpoints/final/`에 저장됩니다.
 [`config/kfold_ensemble.yaml`](config/kfold_ensemble.yaml)은 단일 모델의 설정을 바탕으로 다시 작성한 파일이라, 실행 결과가 위 표의 점수와 다를 수 있습니다.
-
-## 한계점
-
-- **Sitting 데이터 부족:** Sitting은 기본 학습 데이터의 3%뿐입니다. ConvNeXt V2 + 계층 분류 head 모델에서도 Sitting의 validation F1은 0.21로, 5개 class 중 가장 낮습니다.
-- **Validation score의 신뢰성:** 5-fold로 학습한 모델 5개의 Kaggle 점수는 0.530부터 0.760까지 크게 달랐습니다. 카메라마다 모델이 헷갈리는 자세가 다른데, validation score만으로는 이를 미리 알 수 없었습니다.
-- **Test 카메라로 찍은 학습 사진 부족:** Test 카메라로 찍은 학습 사진은 60장으로, 전체 학습 사진의 약 2%입니다. 이 사진이 너무 적어서 모델을 test 환경에 충분히 맞추지 못했습니다.
 
 ## 참고자료
 

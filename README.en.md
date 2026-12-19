@@ -85,6 +85,18 @@ P(\text{Sitting}) &= p_1(\text{Sitting}), \quad P(\text{Standing}) = p_1(\text{S
 
 The model and training code is in [`notebooks/`](notebooks), data processing and TTA are in [`src/`](src), and the settings are in [`config/`](config).
 
+## Contributions & Limitations
+
+**Contributions**
+
+- Our team raised the Kaggle macro-F1 from 0.513 with the baseline to 0.792 with the final model.
+
+**Limitations**
+
+- **Too little Sitting data:** Sitting makes up only 3% of the basic training set. Even for the ConvNeXt V2 + hierarchical head model, its validation F1 is 0.21, the lowest of the five classes.
+- **Reliability of the validation score:** The Kaggle scores of the five models from 5-fold training ranged from 0.530 to 0.760. The postures a model confuses depend on the camera, and the validation score alone did not reveal this in advance.
+- **Too few training images from the test cameras:** There are only 60 of them, about 2% of all training images, which was not enough to adapt the model to the test environment.
+
 ## Usage
 
 You need an NVIDIA GPU and a CUDA build of PyTorch. Download the data from the [Kaggle competition page](https://www.kaggle.com/competitions/multi-view-pig-posture-recognition/data) and place it in `data/` as follows.
@@ -111,12 +123,6 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/train_kfold_ensemb
 
 Trained models and submission CSV files are saved in `checkpoints/final/`.
 We rewrote [`config/kfold_ensemble.yaml`](config/kfold_ensemble.yaml) based on the single-model settings, so its results may differ from the scores in the table above.
-
-## Limitations
-
-- **Too little Sitting data:** Sitting makes up only 3% of the basic training set. Even for the ConvNeXt V2 + hierarchical head model, its validation F1 is 0.21, the lowest of the five classes.
-- **Reliability of the validation score:** The Kaggle scores of the five models from 5-fold training ranged from 0.530 to 0.760. The postures a model confuses depend on the camera, and the validation score alone did not reveal this in advance.
-- **Too few training images from the test cameras:** There are only 60 of them, about 2% of all training images, which was not enough to adapt the model to the test environment.
 
 ## References
 
