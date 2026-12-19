@@ -1,0 +1,19 @@
+# Data and training outputs
+data/
+checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# Model weights
+*.pt
+*.pth
+*.safetensors
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

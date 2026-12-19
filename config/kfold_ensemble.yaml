@@ -1,0 +1,152 @@
+# 5-fold ensemble: 카메라를 한 대씩 validation set으로 바꿔 가며 모델 5개를 학습하고 평균한다.
+# 학습 설정은 single_model.yaml과 같다.
+
+# ── 실행 메타 ─────────────────────────────────────────────────────────────────
+run:
+  name: "kfold_ensemble"
+  out_dir: "kfold_ensemble/outputs"
+  seed: 42
+
+
+# ── 데이터 경로 ───────────────────────────────────────────────────────────────
+paths:
+  data_dir:   "data"
+  train_csv:  "data/train2.csv"
+  train_csv2: "data/train2.csv"
+  test_csv:   "data/test.csv"
+
+
+# ── 데이터 / Split ────────────────────────────────────────────────────────────
+data:
+  use_train2: false
+
+  split_strategy: "camera"
+
+  val_frac: 0.15
+
+  val_cam_keys: ["1_orb_cam2", "2_orb_cam1"]
+
+  pad_ratio: 0.0
+
+  img_size: 224
+
+  # label-aware hflip (dataset-level: Lat_L <-> Lat_R swap)
+  use_hflip: true
+
+
+# ── DataLoader ─────────────────────────────────────────────────────────────────
+dataloader:
+  batch_size: 32
+  num_workers: 4
+  use_weighted_sampler: true
+
+
+# ── 모델 ─────────────────────────────────────────────────────────────────────
+model:
+  name: "convnextv2_tiny.fcmae_ft_in22k_in1k"
+
+  num_classes: 5
+
+  classification_head: "hierarchical"
+  hier_structure: 3
+  hier_soft_routing: true
+
+  coarse_num_classes: 4
+  fine_lr_classes: 2
+
+
+# ── Augmentation ─────────────────────────────────────────────────────────────
+augmentation:
+  color_jitter_p:    0.8
+  grayscale_p:       0.10
+  blur_p:            0.10
+  affine_p:          0.35
+  coarse_dropout_p:  0.25
+
+  mixup_alpha: 0.0
+  cutmix_alpha: 0.0
+
+
+# ── Loss ─────────────────────────────────────────────────────────────────────
+loss:
+  type: "ce"
+
+  label_smoothing: 0.0
+
+  cb_beta: 0.9999
+
+  supcon_temp: 0.1
+  supcon_lambda: 0.5
+  supcon_proj_dim: 128
+
+
+# ── Optimizer ────────────────────────────────────────────────────────────────
+optimizer:
+  type: "adamw"
+
+  lr: 1.0e-4
+  weight_decay: 1.0e-2
+
+  backbone_lr_scale: 1.0
+
+  momentum: 0.9
+
+
+# ── Scheduler ──────────────────────────────────────────────────────────────────
+scheduler:
+  type: "cosine"
+
+  eta_min: 1.0e-6
+
+  step_size: 10
+  step_gamma: 0.1
+
+  plateau_factor: 0.5
+  plateau_patience: 3
+
+  warmup_epochs: 0
+
+
+# ── 학습 제어 ────────────────────────────────────────────────────────────────
+train:
+  epochs: 30
+
+  patience: 8
+
+  use_amp: true
+
+  grad_clip: null
+
+
+# ── SWA (Stochastic Weight Averaging) ───────────────────────────────────────
+swa:
+  enabled: false
+  start_epoch: 20
+  lr: 1.0e-5
+  anneal_epochs: 5
+
+
+# ── K-Fold Cross Validation ──────────────────────────────────────────────────
+kfold:
+  enabled: true
+  n_folds: 5
+  cameras:
+    - 1_orb_cam1
+    - 1_orb_cam2
+    - 1_tur_cam2
+    - 2_orb_cam1
+    - 2_tur_cam1
+
+
+# ── Resume ────────────────────────────────────────────────────────────────────
+resume_from: null
+
+
+# ── TTA (Test-Time Augmentation) ────────────────────────────────────────────
+tta:
+  enabled: true
+
+  methods:
+    - hflip
+
+  merge: "mean"
